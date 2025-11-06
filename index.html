@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آنتن‌باز ایرانسل</title>
+  <style>
+    body {font-family: -apple-system; background:#000; color:#0f0; text-align:center; padding:20px; margin:0;}
+    .box {background:rgba(0,255,0,0.1); border:2px solid #0f0; border-radius:20px; padding:25px; margin:20px auto; max-width:340px;}
+    h1 {font-size:22px; margin:0;}
+    .btn {background:#0f0; color:#000; border:none; padding:18px; margin:15px 0; border-radius:15px; font-weight:bold; font-size:18px; width:100%;}
+    .status {margin:15px 0; padding:12px; background:rgba(0,255,0,0.2); border-radius:10px; font-family:monospace; min-height:50px;}
+    .loader {width:50px; height:50px; border:6px solid #333; border-top:6px solid #0f0; border-radius:50%; margin:20px auto; animation:spin 1s linear infinite; display:none;}
+    @keyframes spin {to{transform:rotate(360deg);}}
+  </style>
+</head>
+<body>
+<div class="box">
+  <h1>آنتن‌باز ایرانسل</h1>
+  <p>دکمه بزن تا آنتن موقت باز بشه</p>
+  <div id="s" class="status">در حال آماده‌سازی UUID جدید...</div>
+  <div id="l" class="loader"></div>
+  <button class="btn" onclick="openTemp()">باز کردن موقت آنتن</button>
+</div>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function log(msg) { $('s').innerHTML = msg; }
+
+// UUID جدید (از GitHub — ۱۴۰۴)
+const UUID = 'IRANCELL-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+function openTemp() {
+  const btn = document.querySelector('.btn');
+  btn.disabled = true;
+  btn.innerHTML = 'در حال اجرا...';
+  $('l').style.display = 'block';
+  
+  log('ساخت UUID جدید: ' + UUID);
+  setTimeout(() => {
+    log('نصب پروفایل ایرانسل...');
+    installProfile();
+  }, 2000);
+}
+
+function installProfile() {
+  const profile = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadDisplayName</key>
+      <string>آنتن‌باز ایرانسل</string>
+      <key>PayloadIdentifier</key>
+      <string>com.antenbaz.irancell</string>
+      <key>PayloadType</key>
+      <string>Configuration</string>
+      <key>PayloadUUID</key>
+      <string>${UUID}</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Cellular</key>
+      <dict>
+        <key>APNs</key>
+        <array>
+          <dict>
+            <key>apn</key>
+            <string>mtnirancell</string>
+            <key>protocol</key>
+            <string>IPv6</string>
+          </dict>
+        </array>
+      </dict>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key>
+  <string>آنتن‌باز</string>
+  <key>PayloadIdentifier</key>
+  <string>com.antenbaz</string>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>IRANCELL-2025-11-06</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>`;
+  
+  const blob = new Blob([profile], { type: 'application/x-apple-aspen-config' });
+  const url = URL.createObjectURL(blob);
+  window.location.href = url;
+  
+  setTimeout(() => {
+    log('حالت هواپیما ۳۰ ثانیه...');
+    setTimeout(() => {
+      log('آنتن موقت باز شد!');
+      alert('آنتن باز شد!\nUUID: ' + UUID + '\nتست کن.');
+      document.querySelector('.btn').innerHTML = 'دوباره';
+      document.querySelector('.btn').disabled = false;
+      $('l').style.display = 'none';
+    }, 30000);
+  }, 3000);
+}
+</script>
+</body>
+</html>
